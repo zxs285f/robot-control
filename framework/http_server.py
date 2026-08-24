@@ -112,7 +112,10 @@ class BaseApiHandler(BaseHTTPRequestHandler):
             self._deny_auth()
             return
         try:
-            cl = int(self.headers['Content-Length'])
+            cl = int(self.headers.get('Content-Length', 0) or 0)
+            if cl < 0 or cl > 2 * 1024 * 1024:
+                self._api(413, {'error': 'request body too large, limit 2MB'})
+                return
             data = json.loads(self.rfile.read(cl))
         except Exception as e:
             self._api(400, {"error": str(e)})

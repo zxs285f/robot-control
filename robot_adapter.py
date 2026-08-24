@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """robot_adapter.py — 机器人适配层接口模板（无具体实现，不依赖任何 SDK）
 
-换机器人时：实现本接口（保持签名不变），其余框架（framework/ + 前端面板）即可复用。
+适配新平台时：实现本接口（保持签名不变），其余框架（framework/ + 前端面板）即可复用。
 推荐做法：新建 robot_<型号>.py 实现 RobotAdapter，并把机器人特定参数（关节限位/FK 模型/URDF 路径）放在同一文件。
 """
 import time
@@ -109,4 +109,4 @@ class RobotAdapter:
 #          def get_joints(cls): ...  # 读关节
 #          ... 其余按需实现
 # 2. 业务层（web_apis_* 等）只调用 RobotAdapter 接口，不直接接触 SDK
-# 3. 换机器人 = 换一个 robot_<型号>.py，业务层与前端零修改
+# 3. 适配新平台 = 新增一个 robot_<型号>.py，业务层与前端零修改

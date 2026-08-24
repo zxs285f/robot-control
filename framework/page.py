@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 """web_page.py — 前端面板资产（v155 模块化提取）
 
-跨机器人复用的浏览器 UI（INDEX_HTML：3D/操作/状态/检测/建图/遥控/轨迹/采集等页签 + 全部前端 JS）。
+通用复用的浏览器 UI（INDEX_HTML：3D/操作/状态/检测/建图/遥控/轨迹/采集等页签 + 全部前端 JS）。
 render_page(motion_mode, nav_mode, dev) 输出最终页面（占位符替换 + DEV 简化）。
-换机器人时本文件无需修改。
+本文件不依赖具体硬件。
 """
 
 PAGE_HTML = """
@@ -13,7 +13,7 @@ PAGE_HTML = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Robot Web Control Panel</title>
+    <title>智元 G1 机器人控制面板</title>
     <style>
         :root {
             /* ===== 主题变量（v105 换肤架构：改这里即可整体换主题） ===== */
@@ -232,7 +232,7 @@ PAGE_HTML = """
     }
     </script>
     <div class="sidebar">
-        <div class="logo">RC</div>
+        <div class="logo">G1</div>
         <button class="active" onclick="switchTab(this,'tab-view')">
             <span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>首页
         </button>
@@ -279,7 +279,7 @@ PAGE_HTML = """
         <button onclick="toggleRcPanel()" style="border:none;background:none;color:#f87171;font-size:16px;cursor:pointer">×</button>
     </div>
     <div style="padding:10px 12px;display:grid;gap:8px">
-        <button class="btn rc-enable-btn" style="padding:9px;background:#4b5563;font-size:13px" onclick="rcToggleEnable()">未启用（点击启用）</button>
+        <button class="btn rc-enable-btn" style="padding:9px;background:#4b5563;font-size:13px" onclick="rcToggleEnable()">未启用</button>
         <div style="background:#242833;border-radius:8px;padding:10px;font-size:12px;color:#e6e6e6;line-height:1.9;text-align:center">
             <div><b style="color:#34d399">W</b>/<b style="color:#f87171">S</b> 前后 &nbsp; <b style="color:#fbbf24">A</b>/<b style="color:#60a5fa">D</b> 转向</div>
             <div><b>←→</b> 头部左右 &nbsp; <b>↑↓</b> 头部俯仰 &nbsp; <b>空格</b> 急停</div>
@@ -374,8 +374,8 @@ PAGE_HTML = """
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;font-size:13px;color:#9ca3af;line-height:1.9">
             <div>
                 <div style="color:#e6e6e6;font-weight:700;margin-bottom:4px">页面导航</div>
-                <div><b style="color:var(--ac,#a78bfa)">首页</b>：3D 模型 + 三路相机 + 检测开关（可切换夹爪/灵巧手）</div>
-                <div><b style="color:var(--ac,#a78bfa)">操作</b>：运控模式 + 手臂/头部/腰部/夹爪/底盘/导航/末端控制（输入实时同步真机，失焦恢复）</div>
+                <div><b style="color:var(--ac,#a78bfa)">首页</b>：3D 模型 + 三路相机 + 检测开关</div>
+                <div><b style="color:var(--ac,#a78bfa)">操作</b>：运控模式 + 手臂/头部/腰部/夹爪/底盘/导航/末端控制</div>
                 <div><b style="color:var(--ac,#a78bfa)">状态</b>：关节实时数据与六维力</div>
                 <div><b style="color:var(--ac,#a78bfa)">检测</b>：YOLO 物体检测 + 视觉跟踪</div>
                 <div><b style="color:var(--ac,#a78bfa)">建图</b>：SLAM 建图与地图管理</div>
@@ -386,7 +386,7 @@ PAGE_HTML = """
                 <div><b>双击画面</b> 或"复位视角"：恢复默认视角</div>
                 <div>夹爪/灵巧手切换，开合随真机同步</div>
                 <div style="margin-top:6px;color:#e6e6e6;font-weight:700">安全提示</div>
-                <div>操作前确认运控模式为 <b style="color:#34d399">SERVO</b>（绿色）</div>
+                <div>操作前确认运控模式为 <b style="color:#34d399">SERVO</b></div>
                 <div>STOP 模式下面板所有运动操作会被锁定</div>
                 <div>顶部<b style="color:#f87171">急停</b> = 真急停，触发后需手动切回 SERVO</div>
             </div>
@@ -408,7 +408,7 @@ PAGE_HTML = """
     <div style="display:grid;grid-template-columns:1fr 340px;gap:10px">
         <div>
             <div class="card">
-                <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:10px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">数据采集 <span style="font-size:10px;color:#6b7280;font-weight:400">关节/力/相机帧/深度同步录制，输出标准数据集格式</span></div>
+                <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:10px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">数据采集 <span style="font-size:10px;color:#6b7280;font-weight:400">关节/力/相机帧/深度同步录制，输出 AgiBot World 同构数据集</span></div>
                 <div style="display:flex;align-items:center;gap:10px;background:#1a1d24;border:1px solid #2a2f3a;border-radius:8px;padding:10px 12px;margin-bottom:10px">
                     <span id="colRecDot"></span>
                     <span id="colRecLabel" style="font-size:13px;color:#9ca3af">待机</span>
@@ -428,16 +428,16 @@ PAGE_HTML = """
                     <span class="col-cam-chip" data-cam="head_depth" onclick="colCamToggle(this)"><span class="dot"></span>深度</span>
                     <span style="font-size:11px;color:#6b7280">深度 16bit PNG 体积大，开启后默认 5Hz 降频存储</span>
                 </div>
-                <div style="font-size:11px;color:#6b7280;margin-top:10px;line-height:1.7">录制中切到「遥控」/「操作」页操控真机（含 VR 遥操作），本页或顶部「悬浮采集」自动同步采样；停止后生成 <b style="color:#9ca3af">raw_joints.h5</b>（state/action × 关节14/头2/腰2/夹爪/底盘/六维力）+ cameras/ 帧目录 + meta_info.json</div>
+                <div style="font-size:11px;color:#6b7280;margin-top:10px;line-height:1.7">录制中切到「遥控」/「操作」页操控真机，本页或顶部「悬浮采集」自动同步采样；停止后生成 <b style="color:#9ca3af">raw_joints.h5</b>（state/action × 关节14/头2/腰2/夹爪/底盘/六维力）+ cameras/ 帧目录 + meta_info.json</div>
             </div>
             <div class="card">
                 <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:10px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">使用说明 <span style="font-size:10px;color:#6b7280;font-weight:400">模仿学习数据采集流程</span></div>
                 <div style="font-size:12px;color:#9ca3af;line-height:2">
-                    <div>1. 确认运控 SERVO 模式 + 环境安全，起好数据名（如 <b style="color:#e6e6e6">grab_cup_01</b>）</div>
-                    <div>2. 点「开始采集」→ 切到遥控页（或启动 VR 遥操作）操控机器人执行任务</div>
+                    <div>1. 确认运控 SERVO 模式 + 环境安全，起好数据名</div>
+                    <div>2. 点「开始采集」→ 切到遥控页操控机器人执行任务</div>
                     <div>3. 操作完点「停止并保存」→ 自动写 h5 + 相机帧 + 元信息</div>
-                    <div>4. 在右侧列表下载 zip（含全部模态），或后续用转换工具对齐标准数据集目录</div>
-                    <div style="color:#6b7280">安全：采集只读不运动（纯记录），STOP 模式也可用；帧间无任何控制指令下发</div>
+                    <div>4. 在右侧列表下载 zip（含全部模态），或后续用转换工具对齐 AgiBot World 标准目录</div>
+                    <div style="color:#6b7280">安全：采集只读不运动，STOP 模式也可用；帧间无任何控制指令下发</div>
                 </div>
             </div>
         </div>
@@ -458,12 +458,13 @@ PAGE_HTML = """
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="card">
             <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:8px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">键盘遥控底盘 <span style="font-size:10px;color:#6b7280;font-weight:400">按住移动，松开停止</span></div>
-            <button id="rcEnableBtn" class="btn rc-enable-btn" style="width:100%;padding:12px;background:#4b5563;font-size:14px;margin-bottom:8px" onclick="rcToggleEnable()">遥控未启用（点击启用）</button>
+            <button id="rcEnableBtn" class="btn rc-enable-btn" style="width:100%;padding:12px;background:#4b5563;font-size:14px;margin-bottom:8px" onclick="rcToggleEnable()">遥控未启用</button>
+            <button class="btn" style="width:100%;padding:10px;background:#7c3aed;font-size:13px;margin-bottom:8px" onclick="mcRestart()">开启运控</button>
             <div style="background:#242833;border-radius:10px;padding:16px;font-size:14px;color:#e6e6e6;line-height:2;text-align:center">
                 <div><b style="color:#34d399">W</b> 前进 &nbsp;&nbsp; <b style="color:#f87171">S</b> 后退 &nbsp;&nbsp; <b style="color:#fbbf24">A</b> 左转 &nbsp;&nbsp; <b style="color:#60a5fa">D</b> 右转</div>
-                <div style="font-size:12px;color:#9ca3af;margin-top:4px"><b style="color:var(--ac,#a78bfa)">←→</b> 头部左右 &nbsp;&nbsp; <b style="color:var(--ac,#a78bfa)">↑↓</b> 头部俯仰（按住连续移动）</div>
+                <div style="font-size:12px;color:#9ca3af;margin-top:4px"><b style="color:var(--ac,#a78bfa)">←→</b> 头部左右 &nbsp;&nbsp; <b style="color:var(--ac,#a78bfa)">↑↓</b> 头部俯仰</div>
                 <div style="font-size:12px;color:#9ca3af;margin-top:6px"><b>空格</b> 或 <b>X</b> = 立即停止</div>
-                <div style="font-size:11px;color:#fbbf24;margin-top:6px">⚠ 请先切换英文输入法（中文输入法下 WASD 无效）</div>
+                <div style="font-size:11px;color:#fbbf24;margin-top:6px">⚠ 请先切换英文输入法</div>
             </div>
             <div class="control-group" style="margin-top:10px">
                 <label>线速度上限 <span id="rcLinVal" style="color:var(--ac,#a78bfa)">0.20</span> m/s</label>
@@ -477,7 +478,7 @@ PAGE_HTML = """
                 <button class="btn" style="flex:1;background:#4b5563" onclick="rcStopChassis()">停止底盘</button>
                 <button class="btn" style="flex:1;background:#dc2626" onclick="motionStop()">急停</button>
             </div>
-            <div id="rcStatus" style="font-size:12px;color:#6b7280;margin-top:10px;text-align:center">遥控未激活（点击下方画面后生效）</div>
+            <div id="rcStatus" style="font-size:12px;color:#6b7280;margin-top:10px;text-align:center">遥控未激活</div>
         </div>
         <div class="card">
             <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:8px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">鼠标控制头部 <span style="font-size:10px;color:#6b7280;font-weight:400">在画面上移动鼠标</span></div>
@@ -520,14 +521,14 @@ PAGE_HTML = """
                 <button class="btn" style="flex:1;background:#2563eb" onmousedown="armStart(1)" onmouseup="armStop()" ontouchstart="armStart(1)" ontouchend="armStop()">G 加</button>
                 <span id="armCur" style="font-size:12px;color:#34d399;min-width:130px;text-align:center">J1 = --</span>
             </div>
-            <div style="font-size:11px;color:#6b7280;margin-top:6px">按键 1-7 切换关节；按住 F/G（或鼠标按住按钮）持续微调，松开即停（0.5s 无指令自动停止）；建议 1° 步长 + SERVO 模式使用</div>
-            <div style="font-size:11px;color:#f87171;margin-top:4px">⚠ 流控有碰撞风险：目标受关节硬限位保护（J2 ≤85° 等），请保持手臂前方无障碍物，随时准备按顶部急停</div>
+            <div style="font-size:11px;color:#6b7280;margin-top:6px">按键 1-7 切换关节；按住 F/G 或鼠标按住按钮持续微调，松开即停，0.5s 无指令自动停止；建议 1° 步长 + SERVO 模式使用</div>
+            <div style="font-size:11px;color:#f87171;margin-top:4px">⚠ 流控有碰撞风险：目标受关节硬限位保护，J2 ≤85° 等，请保持手臂前方无障碍物，随时准备按顶部急停</div>
         </div>
         <div class="card" style="margin-top:10px">
-            <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:8px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">腰部遥操作 <span style="font-size:10px;color:#6b7280;font-weight:400">点动 · 按住微调</span> <span style="font-size:10px;color:#f87171;font-weight:400">⚠ 俯仰已禁用（机械卡点 0.95°，2026-08-10）</span></div>
+            <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:8px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">腰部遥操作 <span style="font-size:10px;color:#6b7280;font-weight:400">点动 · 按住微调</span> <span style="font-size:10px;color:#f87171;font-weight:400">⚠ 俯仰已禁用，机械卡点 0.95°</span></div>
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-                <button class="btn" style="flex:1;background:#4b5563" disabled title="腰部俯仰已禁用（机械卡点 0.95°，待物理检修）">[ pitch 减（禁用）</button>
-                <button class="btn" style="flex:1;background:#2563eb" disabled title="腰部俯仰已禁用（机械卡点 0.95°，待物理检修）">] pitch 加（禁用）</button>
+                <button class="btn" style="flex:1;background:#4b5563" disabled title="腰部俯仰已禁用，机械卡点 0.95°">[ pitch 减，禁用</button>
+                <button class="btn" style="flex:1;background:#2563eb" disabled title="腰部俯仰已禁用，机械卡点 0.95°">] pitch 加，禁用</button>
                 <span id="waistCur" style="font-size:12px;color:#34d399;min-width:120px;text-align:center">pitch --</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
@@ -535,8 +536,8 @@ PAGE_HTML = """
                 <button class="btn" style="flex:1;background:#2563eb" onmousedown="waistStart('lift',1)" onmouseup="waistStop('lift')" ontouchstart="waistStart('lift',1)" ontouchend="waistStop('lift')">' lift 升</button>
                 <span id="waistCur2" style="font-size:12px;color:#34d399;min-width:120px;text-align:center">lift --</span>
             </div>
-            <button class="btn" style="width:100%;margin-top:8px;background:#dc2626" onclick="waistStop('pitch');waistStop('lift');armStop()">■ 全部停止（流控/底盘）</button>
-            <div style="font-size:11px;color:#6b7280;margin-top:6px">按键 [ ] 俯仰 / ; ' 升降（点动：按住每步 1.5°/1cm，走平滑轨迹），松开即停；范围 pitch 0~90° / lift 20~500mm</div>
+            <button class="btn" style="width:100%;margin-top:8px;background:#dc2626" onclick="waistStop('pitch');waistStop('lift');armStop()">■ 全部停止</button>
+            <div style="font-size:11px;color:#6b7280;margin-top:6px">按键 [ ] 俯仰 / ; ' 升降，点动，松开即停；范围 pitch 0~90° / lift 20~500mm</div>
         </div>
         <div class="card" style="margin-top:10px;grid-column:1/-1">
             <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:8px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">末端遥操作 <span style="font-size:10px;color:#6b7280;font-weight:400">IK 联动 · 滚轮 / 键盘</span> <span style="font-size:10px;color:#34d399;font-weight:400">7 关节联动控制末端</span></div>
@@ -549,7 +550,7 @@ PAGE_HTML = """
                 <button id="eeSens2" class="hs-btn" onclick="eeSel('sens',2)" style="border:1px solid #374151;background:none;color:#9ca3af;font-size:12px;padding:4px 12px;cursor:pointer;border-radius:6px;">2×</button>
                 <button id="eeSens3" class="hs-btn" onclick="eeSel('sens',3)" style="border:1px solid #374151;background:none;color:#9ca3af;font-size:12px;padding:4px 12px;cursor:pointer;border-radius:6px;">3×</button>
                 <button id="eeEnableBtn" class="btn rc-enable-btn" style="padding:8px 14px;background:#2563eb;font-size:12px;margin-left:12px" onclick="eeToggleEnable()">启用末端</button>
-                <span id="eeStatus" style="font-size:12px;color:#6b7280;margin-left:auto">未启用（点「启用末端」后操作）</span>
+                <span id="eeStatus" style="font-size:12px;color:#6b7280;margin-left:auto">未启用</span>
             </div>
             <div style="display:flex;gap:10px;align-items:stretch">
                 <div id="ee-mouse-area" style="position:relative;flex:1;height:260px;background:#0a0c10;border-radius:10px;overflow:hidden;cursor:crosshair;border:1px solid #374151">
@@ -568,7 +569,7 @@ PAGE_HTML = """
                     <button class="btn" style="background:#dc2626" onclick="eeStopAll()">■ 停止末端</button>
                 </div>
             </div>
-            <div style="font-size:11px;color:#f87171;margin-top:6px">⚠ 末端 IK 联动控制：增量自动限幅（2cm/3.4°），工作空间 clamp 保护，松开/失焦/切页自动停止；保持手臂前方无障碍物，随时可急停</div>
+            <div style="font-size:11px;color:#f87171;margin-top:6px">⚠ 末端 IK 联动控制：增量自动限幅，2cm/3.4°，工作空间 clamp 保护，松开/失焦/切页自动停止；保持手臂前方无障碍物，随时可急停</div>
         </div>
     </div>
 </div>
@@ -602,7 +603,7 @@ PAGE_HTML = """
                     <span id="trajGenInfo" style="font-size:12px;color:#6b7280"></span>
                 </div>
                 <div style="margin-top:8px;padding-top:8px;border-top:1px solid #2a2f3a;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-                    <span style="font-size:12px;color:#34d399">底盘位置（可选，预览/回放时沿路径移动）</span>
+                    <span style="font-size:12px;color:#34d399">底盘位置</span>
                     <div class="control-group" style="margin:0"><label>X m</label><input type="number" id="trajChX" value="0" step="0.1" style="width:70px"></div>
                     <div class="control-group" style="margin:0"><label>Y m</label><input type="number" id="trajChY" value="0" step="0.1" style="width:70px"></div>
                     <div class="control-group" style="margin:0"><label>朝向°</label><input type="number" id="trajChTh" value="0" step="5" style="width:70px"></div>
@@ -612,7 +613,7 @@ PAGE_HTML = """
                 </div>
             </div>
             <div class="card">
-                <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:10px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">回放控制 <span style="font-size:10px;color:#6b7280;font-weight:400">真机执行（需 SERVO 模式）</span></div>
+                <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:10px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">回放控制 <span style="font-size:10px;color:#6b7280;font-weight:400">真机执行，需 SERVO 模式</span></div>
                 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
                     <div class="control-group" style="margin:0"><label>轨迹</label><select id="trajSel" style="width:140px"></select></div>
                     <div class="control-group" style="margin:0"><label>模式</label>
@@ -635,12 +636,12 @@ PAGE_HTML = """
                     <span id="trajPlayInfo" style="font-size:12px;color:#9ca3af;min-width:150px;text-align:right">未播放</span>
                 </div>
                 <div style="margin-top:10px;padding-top:8px;border-top:1px solid #2a2f3a;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-                    <span style="font-size:12px;color:#22d3ee">同步相机 <span style="font-size:10px;color:#6b7280;font-weight:400">采集数据预览时显示当时画面（点采集列表「预览」自动开启）</span></span>
+                    <span style="font-size:12px;color:#22d3ee">同步相机 <span style="font-size:10px;color:#6b7280;font-weight:400">采集数据预览时显示当时画面，点采集列表「预览」自动开启</span></span>
                     <select id="trajSyncSel" onchange="trajSyncCamSet(this.value)" style="width:110px;background:#242833;border:1px solid #2a2f3a;border-radius:6px;padding:4px 6px;color:#e6e6e6;font-size:12px;outline:none"><option value="head">头部</option><option value="hand_left">左手</option><option value="hand_right">右手</option></select>
                     <img id="trajSyncImg" src="" alt="相机" style="height:56px;border-radius:6px;border:1px solid #2a2f3a;background:#0a0c10;object-fit:cover;display:none">
                     <span id="trajSyncInfo" style="font-size:11px;color:#6b7280">未预览采集数据</span>
                 </div>
-                <div style="font-size:11px;color:#f87171;margin-top:6px">⚠ 回放是真机运动：播放前确认环境安全与 SERVO 模式；首帧距当前姿态 >30° 或帧间增量 >10° 需页面确认；整条模式不可暂停（可停止）；底盘回放为速度差分配置；3D 预览/回放同步会显示底盘移动与路径线</div>
+                <div style="font-size:11px;color:#f87171;margin-top:6px">⚠ 回放是真机运动：播放前确认环境安全与 SERVO 模式；首帧距当前姿态 >30° 或帧间增量 >10° 需页面确认；整条模式不可暂停；底盘回放为速度差分配置；3D 预览/回放同步会显示底盘移动与路径线</div>
             </div>
             <div class="card">
                 <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:10px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">真机示教录制 <span style="font-size:10px;color:#6b7280;font-weight:400">录制时切到「遥控」页操作真机</span></div>
@@ -650,10 +651,10 @@ PAGE_HTML = """
                     <button class="btn" id="teachStopBtn" style="width:auto;background:#dc2626" onclick="teachStop()" disabled>停止并保存</button>
                     <span id="teachStatus" style="font-size:12px;color:#6b7280">未录制</span>
                 </div>
-                <div style="font-size:11px;color:#6b7280;margin-top:6px">100ms/帧连续采样真机姿态（手臂/头/腰/夹爪/底盘位置），录制中切到遥控页用 WASD/鼠标/键盘操作；停止后自动存入轨迹库</div>
+                <div style="font-size:11px;color:#6b7280;margin-top:6px">100ms/帧连续采样真机姿态，录制中切到遥控页用 WASD/鼠标/键盘操作；停止后自动存入轨迹库</div>
             </div>
             <div class="card">
-                <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:10px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">仿真轨迹生成 <span style="font-size:10px;color:#6b7280;font-weight:400">PC 物理仿真（Isaac Sim）→ 自动导入轨迹库，可 3D 预览</span></div>
+                <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:10px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">仿真轨迹生成 <span style="font-size:10px;color:#6b7280;font-weight:400">PC 物理仿真 → 自动导入轨迹库，可 3D 预览</span></div>
                 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
                     <div class="control-group" style="margin:0"><label>轨迹名</label><input type="text" id="simName" value="sim_traj1" style="width:110px"></div>
                     <span style="font-size:11px;color:#6b7280">动作从零位开始；每段可切「关节」角度或「末端」位姿(IK)，点「捕获真机」自动填入实时值，留空=保持上一段</span>
@@ -724,7 +725,7 @@ PAGE_HTML = """
                 <button id="envBtn" class="card-tool-btn" onclick="toggleEnv()">环境: 关</button>
                 <button id="axesBtn" class="card-tool-btn" onclick="toggleAxes()">坐标轴: 开</button>
                 <button id="dragBtn" class="card-tool-btn drag-btn" onclick="setDragMode(!_dragMode)">拖拽: 关</button>
-                <button id="applyPoseBtn" class="card-tool-btn" onclick="applyPoseToRobot()" title="拖拽姿态下发真机（SERVO，偏差>30° 拒绝）">应用姿态到真机</button>
+                <button id="applyPoseBtn" class="card-tool-btn" onclick="applyPoseToRobot()" title="拖拽姿态下发真机：SERVO，偏差>30° 拒绝">应用姿态到真机</button>
                 <button id="dragResetBtn" class="card-tool-btn" onclick="resetDragManual()">恢复实时</button>
                     <button class="card-tool-btn" onclick="reset3DCamera()">复位视角</button>
                     <button class="card-tool-btn" onclick="rebuild3D()">&#8635; 刷新模型</button>
@@ -732,7 +733,7 @@ PAGE_HTML = """
             </div>
             <div style="position:relative">
                 <div id="op-robot-view" style="width:100%;height:520px;border-radius:8px;overflow:hidden;background:#0a0c10;"></div>
-                <div id="dragInfo2" style="position:absolute;left:10px;top:10px;background:rgba(10,12,16,0.78);color:#9ca3af;font-size:11px;padding:5px 10px;border-radius:6px;border:1px solid #374151;pointer-events:none;user-select:none;">开启「拖拽」后拖动关节调整姿态（只改 3D 显示），点「应用姿态到真机」下发执行</div>
+                <div id="dragInfo2" style="position:absolute;left:10px;top:10px;background:rgba(10,12,16,0.78);color:#9ca3af;font-size:11px;padding:5px 10px;border-radius:6px;border:1px solid #374151;pointer-events:none;user-select:none;">开启「拖拽」后拖动关节调整姿态，点「应用姿态到真机」下发执行</div>
                 <div id="envInfo" style="position:absolute;right:10px;top:10px;background:rgba(10,12,16,0.78);color:#60a5fa;font-size:11px;padding:5px 10px;border-radius:6px;border:1px solid #374151;pointer-events:none;user-select:none;display:none">位姿: --</div>
                 <div id="dragLegend" class="drag-legend" style="display:none">
                     <div><kbd>拖动</kbd> 调整关节</div>
@@ -812,13 +813,13 @@ PAGE_HTML = """
                 <button class="btn" onclick="setHead()">执行</button>
             </div>
             <div class="ctrl-section waist">
-                <h3>腰部 <span style="font-size:10px;color:#6b7280;font-weight:400">Lift:0~500mm</span> <span style="font-size:10px;color:#f87171;font-weight:400">⚠ 俯仰已禁用（机械卡点 0.95°，2026-08-10）</span></h3>
+                <h3>腰部 <span style="font-size:10px;color:#6b7280;font-weight:400">Lift:0~500mm</span> <span style="font-size:10px;color:#f87171;font-weight:400">⚠ 俯仰已禁用，机械卡点 0.95°</span></h3>
                 <div class="mode-toggle" id="waistMode">
                     <button class="active" onclick="setMode('waistMode',this)">绝对</button>
                     <button onclick="setMode('waistMode',this)">相对</button>
                 </div>
                 <div class="inline-row">
-                    <div class="control-group"><label>Pitch °</label><input type="number" id="wPitch" value="0" step="0.5" disabled title="腰部俯仰已禁用（机械卡点 0.95°，待物理检修）"></div>
+                    <div class="control-group"><label>Pitch °</label><input type="number" id="wPitch" value="0" step="0.5" disabled title="腰部俯仰已禁用，机械卡点 0.95°"></div>
                     <div class="control-group"><label>Lift mm</label><input type="number" id="wLift" value="0"></div>
                 </div>
                 <div class="control-group"><label>时长 s</label><input type="number" id="wDur" value="3" min="0.5" step="0.5"></div>
@@ -859,7 +860,7 @@ PAGE_HTML = """
                 </div>
                 <button class="btn" style="background:#4b5563" onclick="navigateStop()">停止导航</button>
                 <div style="border-top:1px solid #2a2f3a;margin-top:10px;padding-top:10px">
-                    <div style="font-size:12px;color:#9ca3af;margin-bottom:6px">底盘限制（限速/避障）</div>
+                    <div style="font-size:12px;color:#9ca3af;margin-bottom:6px">底盘限制</div>
                     <div class="inline-row">
                         <div class="control-group"><label>线速上限 m/s</label><input type="number" id="chMaxLin" value="1.0" step="0.1" min="0"></div>
                         <div class="control-group"><label>角速上限 rad/s</label><input type="number" id="chMaxAng" value="1.0" step="0.1" min="0"></div>
@@ -871,6 +872,7 @@ PAGE_HTML = """
             </div>
             <div class="ctrl-section ee">
                 <h3>末端位姿控制 <span style="font-size:10px;color:#6b7280;font-weight:400">自动逆解</span></h3>
+                <div style="margin:6px 0;padding:6px 8px;border:1px solid #f87171;border-radius:6px;background:rgba(248,113,113,0.08);color:#f87171;font-size:11px">⚠ 功能有风险，慎用：逆解误差/关节限位可能导致大幅运动，操作前请确认环境安全</div>
                 <div class="control-group"><label>侧</label><select id="eeSide"><option value="left">左</option><option value="right">右</option></select></div>
                 <div class="inline-row">
                     <div class="control-group"><label>X</label><input type="number" id="eeX" value="0.5" step="0.05"></div>
@@ -894,7 +896,7 @@ PAGE_HTML = """
             <div class="status-item"><div class="lbl">左臂</div><div class="val" id="leftArm">--</div></div>
             <div class="status-item"><div class="lbl">右臂</div><div class="val" id="rightArm">--</div></div>
             <div class="status-item"><div class="lbl">头部</div><div class="val" id="headState">--</div></div>
-            <div class="status-item"><div class="lbl">腰部 <span style="color:#f87171">⚠ 俯仰已禁用（机械卡点 0.95°，2026-08-10）</span></div><div class="val" id="waistState">--</div></div>
+            <div class="status-item"><div class="lbl">腰部 <span style="color:#f87171">⚠ 俯仰已禁用，机械卡点 0.95°</span></div><div class="val" id="waistState">--</div></div>
             <div class="status-item"><div class="lbl">夹爪</div><div class="val" id="gripperState">--</div></div>
             <div class="status-item"><div class="lbl">底盘</div><div class="val" id="chassisState">--</div></div>
             <div class="status-item"><div class="lbl">左臂六维力</div><div class="val" id="forceLeft" style="font-size:12px">--</div></div>
@@ -1037,15 +1039,15 @@ PAGE_HTML = """
             </div>
         </div>
         <div class="card">
-            <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:10px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">3D 深度点云 <span style="font-size:10px;color:#6b7280;font-weight:400">头部深度相机扫描（桌面/柜体等水平面）</span></div>
+            <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:10px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">3D 深度点云 <span style="font-size:10px;color:#6b7280;font-weight:400">头部深度相机扫描</span></div>
             <div style="display:grid;gap:8px">
                 <div style="display:flex;gap:6px">
-                    <button class="btn" id="cloudBtn" onclick="toggleCloud()" style="flex:1;background:#4b5563">点云: 关（开启记录）</button>
+                    <button class="btn" id="cloudBtn" onclick="toggleCloud()" style="flex:1;background:#4b5563">点云: 关</button>
                     <button class="btn" style="flex:1;background:#059669" onclick="cloudSave()" title="同名自动合并追加；保存后自动清空，可继续扫描下一区域">保存点云</button>
                     <button class="btn" style="flex:1;background:#4b5563" onclick="cloudClear()">清空</button>
                 </div>
                 <div class="control-group">
-                    <label>加载已存点云（保存后与地图联动）</label>
+                    <label>加载已存点云</label>
                     <div style="display:flex;gap:6px">
                         <select id="cloudLoadSel" style="flex:1" onchange="cloudLoadFromSel()"><option value="">选择…</option></select>
                         <button class="btn" style="flex:0 0 auto;width:auto;background:#dc2626" onclick="cloudDelete()" title="删除所选点云文件">删除</button>
@@ -1053,11 +1055,11 @@ PAGE_HTML = """
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px">
                 <div class="control-group">
-                    <label>偏航校准 <span id="cloudYawVal" style="color:var(--ac,#a78bfa)">0°</span>（方向对齐）</label>
+                    <label>偏航校准 <span id="cloudYawVal" style="color:var(--ac,#a78bfa)">0°</span></label>
                     <input type="range" id="cloudYawCal" min="-90" max="90" value="0" step="1" style="width:100%;padding:0" oninput="setCloudPos()">
                 </div>
                 <div class="control-group">
-                    <label>高低校准 <span id="cloudZVal" style="color:var(--ac,#a78bfa)">0.0m</span>（上下移）</label>
+                    <label>高低校准 <span id="cloudZVal" style="color:var(--ac,#a78bfa)">0.0m</span></label>
                     <input type="range" id="cloudZCal" min="-150" max="150" value="0" step="1" style="width:100%;padding:0" oninput="setCloudPos()">
                 </div>
                 <div class="control-group">
@@ -1464,6 +1466,21 @@ function armHbSend(){
         fetch('/api/arm_stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({side:_armSel.side,joint:_armSel.joint,vel:v})}).catch(function(){});
     }
 }
+// ===== 运控开启（VR 遥操后运控常被故障机制停掉；systemd mc 服务拉起）=====
+function mcRestart(){
+    if(!confirm('确定开启/重启运控？机器人运动中请先停止'))return;
+    fetch('/api/mc_restart',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+    .then(function(r){return r.json();}).then(function(d){
+        if(d.message){toast(d.message,'success');setTimeout(mcStatus,30000);}
+        else toast(d.error||'失败','error');
+    }).catch(function(){toast('请求失败','error');});
+}
+function mcStatus(){
+    fetch('/api/mc_status').then(function(r){return r.json();}).then(function(d){
+        if(d.mc)toast('运控状态: '+d.mc,(d.mc==='active'?'success':'warning'));
+    }).catch(function(){});
+}
+setTimeout(mcStatus,1500);
 // ===== 腰部遥操作（点动模式：BodyPose 平滑轨迹通道，250ms 心跳）=====
 var _waistDir={pitch:0,lift:0};
 var _waistHb=null;
@@ -2939,9 +2956,9 @@ function setDragMode(on){
     // 非拖拽模式下禁用 3D 滚轮缩放（滚轮用于页面滚动）
     [threeControls, threeOpControls, threeTrajControls].forEach(function(c){if(c){c.enabled=!on;c.enableZoom=true;}});
     var di=document.getElementById('dragInfo');
-    if(di)di.textContent=on?'拖动关节调整 · Shift+拖=转视角 · Ctrl+左键=平移 · 滚轮=缩放 · Alt=反向 · Esc 取消':'开启「拖拽」后拖动关节调整姿态（只改 3D 显示）';
+    if(di)di.textContent=on?'拖动关节调整 · Shift+拖=转视角 · Ctrl+左键=平移 · 滚轮=缩放 · Alt=反向 · Esc 取消':'开启「拖拽」后拖动关节调整姿态';
     var di2=document.getElementById('dragInfo2');
-    if(di2)di2.textContent=on?'拖动关节调整（只改 3D）· 完成后点「应用姿态到真机」· Alt 反向 · Esc 取消':'开启「拖拽」后拖动关节调整姿态（只改 3D 显示），点「应用姿态到真机」下发执行';
+    if(di2)di2.textContent=on?'拖动关节调整（只改 3D）· 完成后点「应用姿态到真机」· Alt 反向 · Esc 取消':'开启「拖拽」后拖动关节调整姿态，点「应用姿态到真机」下发执行';
     var lg=document.getElementById('dragLegend');
     if(lg)lg.style.display=on?'block':'none';
     if(!on)clearDragSel();
@@ -3404,7 +3421,7 @@ function toggleCloud(){
         if(_cloudTimer){clearInterval(_cloudTimer);_cloudTimer=null;}
         removeCloudPoints();
         var b=document.getElementById('cloudBtn');
-        if(b)b.textContent='点云: 关（开启记录）';
+        if(b)b.textContent='点云: 关';
         fetch('/api/cloud_stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
         .then(function(r){return r.json();}).then(function(d){toast(d.message||d.error,d.error?'error':'success');});
         return;
