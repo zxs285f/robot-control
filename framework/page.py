@@ -3,7 +3,7 @@
 """web_page.py — 前端面板资产（v155 模块化提取）
 
 通用复用的浏览器 UI（INDEX_HTML：3D/操作/状态/检测/建图/遥控/轨迹/采集等页签 + 全部前端 JS）。
-render_page(motion_mode, nav_mode, dev) 输出最终页面（占位符替换 + DEV 简化）。
+render_page(motion_mode, nav_mode) 输出最终页面（占位符替换）。
 本文件不依赖具体硬件。
 """
 
@@ -213,22 +213,6 @@ PAGE_HTML = """
         var m=window._panelNavMode||1;
         if(a1)a1.classList.toggle('active',m==1);
         if(a2)a2.classList.toggle('active',m==2);
-    }
-    function switchTab(b,i){
-        document.querySelectorAll('.sidebar button').forEach(function(x){x.classList.toggle('active',x==b);});
-        document.querySelectorAll('.tab-content').forEach(function(x){x.classList.toggle('active',x.id==i);});
-        if(i=='tab-view'){try{init3DView();}catch(e){}}
-    }
-    function openModal(s){document.getElementById('modalImg').src=s;document.getElementById('modalOverlay').classList.add('active');}
-    function closeModal(){document.getElementById('modalOverlay').classList.remove('active');document.getElementById('modalImg').src='';}
-    function toast(t,e){
-        var c=document.getElementById('toastContainer');
-        if(!c)return;
-        var el=document.createElement('div');
-        el.className='toast toast-'+(e||'info');
-        el.textContent=t;
-        c.appendChild(el);
-        setTimeout(function(){el.classList.add('toast-out');setTimeout(function(){el.remove();},300);},3000);
     }
     </script>
     <div class="sidebar">
@@ -838,7 +822,7 @@ PAGE_HTML = """
                 <button class="btn" style="background:#4b5563" onclick="stopChassis()">停止</button>
             </div>
             <div class="ctrl-section nav">
-                <h3>底盘导航 <span style="font-size:10px;color:#6b7280;font-weight:400">自动模式才能导航</span></h3>
+                <h3>底盘导航 <span style="font-size:10px;color:#6b7280;font-weight:400">自动模式才能导航</span> <span style="font-size:10px;color:#f87171;font-weight:400">可能失效</span></h3>
                 <div class="mode-toggle" id="navModeToggle" style="margin-bottom:8px">
                     <button id="navMode1" onclick="setNavMode(1)">手动</button>
                     <button id="navMode2" onclick="setNavMode(2)">自动</button>
@@ -1032,7 +1016,7 @@ PAGE_HTML = """
 <div id="tab-mapping" class="tab-content" style="--ac:#34d399">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="card">
-            <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:10px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">地图视图 <span style="font-size:10px;color:#6b7280;font-weight:400">点击取重定位坐标</span> <span id="curMapName" style="font-size:11px;color:#34d399;font-weight:400"></span><span style="flex:1"></span><button class="card-tool-btn" onclick="flipMap()" title="左右翻转地图显示（与现实方向对比）">翻转</button></div>
+            <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:10px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">地图视图 <span style="font-size:10px;color:#6b7280;font-weight:400">点击取重定位坐标</span> <span style="font-size:10px;color:#f87171;font-weight:400">可能失效</span> <span id="curMapName" style="font-size:11px;color:#34d399;font-weight:400"></span><span style="flex:1"></span><button class="card-tool-btn" onclick="flipMap()" title="左右翻转地图显示（与现实方向对比）">翻转</button></div>
             <div style="position:relative;background:#0a0c10;border-radius:8px;overflow:hidden">
                 <canvas id="mapCanvas" style="width:100%;display:block;cursor:crosshair" height="200" onclick="pickMapPos(event)" title="点击地图任意位置：该点坐标自动填入重定位输入框"></canvas>
                 <div id="mapEmpty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:13px;pointer-events:none">暂无地图数据，点击"开始建图"后显示</div>
@@ -1086,6 +1070,7 @@ PAGE_HTML = """
     <div style="display:grid;grid-template-columns:1fr 1fr 320px;gap:10px;margin-top:10px">
         <div class="card">
             <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:8px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">建图控制</div>
+            <div style="font-size:11px;color:#f87171;margin-bottom:8px">可能失效</div>
             <div style="display:grid;gap:10px">
                 <div class="control-group">
                     <label>地图名 <span style="font-size:10px;color:#f87171">⚠ 不能与已有地图重名</span></label>
@@ -1146,13 +1131,6 @@ function setMode(g,btn){
     if(g==='headMode'){headRel=rel;}
     if(g==='waistMode'){waistRel=rel;}
 }
-function api(p,b){
-    toast('执行中...','info');
-    fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})
-    .then(function(r){return r.json();})
-    .then(function(d){toast(d.message||d.error,d.error?'error':'success');setTimeout(refreshStatus,800);})
-    .catch(function(){toast('请求失败','error');});
-}
 function switchTab(btn,id){
     document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
@@ -1188,7 +1166,7 @@ function rcStatus(txt){
 function rcToggleEnable(){
     _rcOn=!_rcOn;
     if(!_rcOn){_rcKeys={};_rcMouseOn=false;rcSendChassis();}
-    document.querySelectorAll('.rc-enable-btn').forEach(function(b){
+    document.querySelectorAll('.rc-enable-btn:not(#eeEnableBtn)').forEach(function(b){
         b.textContent=_rcOn?'已启用（再点停用）':'未启用（点击启用）';
         b.style.background=_rcOn?'#2563eb':'#4b5563';
     });
@@ -1371,11 +1349,16 @@ document.addEventListener('keyup',function(e){
     if(k=='c'){_eeKeyC=false;}
     if(k=='v'){_eeKeyV=false;}
 });
-// 心跳维持：活动期间每 400ms 续发当前速度（防 1.5s 超时停）；无活动 1.5s 自动停
+// 心跳维持：活动期间每 400ms 续发当前速度（防超时停）；无活动 8s 停止指令，但保持启用状态，暂停后可继续操作
 setInterval(function(){
     if(!rcIsActive()||!_rcOn)return;
     if(!_eeMouseOn&&!_eeKeyQ&&!_eeKeyE&&!_eeKeyR&&!_eeKeyT&&!_eeKeyC&&!_eeKeyV){
-        if(_eeActive&&Date.now()-_eeLastSent>1500){eeStopAll();}
+        if(_eeActive&&Date.now()-_eeLastSent>8000){
+            _eeActive=false;_eeMouseOn=false;
+            fetch('/api/ee_stream',{method:'POST',headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({side:_eeSide,action:'stop'})}).catch(function(){});
+            var st=document.getElementById('eeStatus');if(st)st.textContent='已启用';
+        }
         return;
     }
     if(Date.now()-_eeLastSent>=_EE_HEART_MS){
@@ -1643,7 +1626,7 @@ function pickAndMove(move){
         if(st)st.textContent=d.message;
         if(d.message&&d.message.indexOf('目标 base_link')>=0){
             var m=d.message.match(/\\(([-\\d.]+),([-\\d.]+),([-\\d.]+)\\)/);
-            if(m){var nx=document.getElementById('navX'),ny=document.getElementById('navY'),nz=document.getElementById('navZ');
+            if(m){var nx=document.getElementById('navX'),ny=document.getElementById('navY');
                 if(nx)nx.value=(+m[1]).toFixed(3);
                 if(ny)ny.value=(+m[2]).toFixed(3);
             }
@@ -2099,8 +2082,6 @@ async function moveEndEffector(){
     var side=document.getElementById('eeSide').value;
     api('/api/end_effector',{side:side,x:+document.getElementById('eeX').value||0,y:+document.getElementById('eeY').value||0,z:+document.getElementById('eeZ').value||0,speed:+document.getElementById('eeSpeed').value||5});
 }
-async function mappingStart(){api('/api/mapping_start',{name:document.getElementById('mapName').value||'map1'});}
-async function mappingStop(){api('/api/mapping_stop',{name:document.getElementById('mapName').value||'map1',save:true});}
 
 var _mapData = null;
 var _mapFlipX=false;
@@ -4472,14 +4453,7 @@ document.getElementById('armSide').addEventListener('change', function(){
 """
 
 
-def render_page(motion_mode, nav_mode, dev=False):
+def render_page(motion_mode, nav_mode):
     body = PAGE_HTML.replace('/*__PANEL_MODE__*/', str(motion_mode))
     body = body.replace('/*__PANEL_NAVMODE__*/', str(nav_mode))
-    if dev:
-        body = body.replace('<title>', '<title>[DEV] ')
-        body = body.replace('</body>',
-                            '<div style="position:fixed;left:0;right:0;bottom:0;z-index:250;background:#b45309;color:#fff;text-align:center;font-size:12px;padding:4px;pointer-events:none">DEV 测试实例 · 只读模式（运动已禁用）</div></body>')
-        for _tab in ('tab-detect', 'tab-mapping', 'tab-remote'):
-            body = body.replace("onclick=\"switchTab(this,'%s')\"" % _tab,
-                                "onclick=\"switchTab(this,'%s')\" style=\"display:none\"" % _tab)
     return body
