@@ -511,7 +511,6 @@ PAGE_HTML = """
                 <span id="armCur" style="font-size:12px;color:#34d399;min-width:130px;text-align:center">J1 = --</span>
             </div>
             <div style="font-size:11px;color:#6b7280;margin-top:6px">按键 1-7 切换关节；按住 F/G 或鼠标按住按钮持续微调，松开即停，0.5s 无指令自动停止；建议 1° 步长 + SERVO 模式使用</div>
-            <div style="font-size:11px;color:#f87171;margin-top:4px">⚠ 流控有碰撞风险：目标受关节硬限位保护，J2 ≤85° 等，请保持手臂前方无障碍物，随时准备按顶部急停</div>
         </div>
         <div class="card" style="margin-top:10px">
             <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:8px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">腰部遥操作 <span style="font-size:10px;color:#6b7280;font-weight:400">点动 · 按住微调</span> <span style="font-size:10px;color:#f87171;font-weight:400">⚠ 俯仰已禁用，机械卡点 0.95°</span></div>
