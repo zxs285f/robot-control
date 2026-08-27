@@ -439,11 +439,17 @@ PAGE_HTML = """
 </div>
 
 <div id="tab-remote" class="tab-content" style="--ac:#f472b6">
+    <div class="card" style="margin-bottom:10px">
+        <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:8px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">遥操作总控</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <button id="rcEnableBtn" class="btn rc-enable-btn" style="flex:1;padding:12px;background:#4b5563;font-size:14px;min-width:150px" onclick="rcToggleEnable()">总控未启用</button>
+            <button class="btn" style="flex:1;padding:12px;background:#7c3aed;font-size:14px;min-width:130px" onclick="mcRestart()">开启运控</button>
+            <div id="rcStatus" style="font-size:12px;color:#6b7280;flex:1;text-align:center;min-width:140px">总控未启用</div>
+        </div>
+    </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="card">
             <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:8px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">键盘遥控底盘 <span style="font-size:10px;color:#6b7280;font-weight:400">按住移动，松开停止</span></div>
-            <button id="rcEnableBtn" class="btn rc-enable-btn" style="width:100%;padding:12px;background:#4b5563;font-size:14px;margin-bottom:8px" onclick="rcToggleEnable()">遥控未启用</button>
-            <button class="btn" style="width:100%;padding:10px;background:#7c3aed;font-size:13px;margin-bottom:8px" onclick="mcRestart()">开启运控</button>
             <div style="background:#242833;border-radius:10px;padding:16px;font-size:14px;color:#e6e6e6;line-height:2;text-align:center">
                 <div><b style="color:#34d399">W</b> 前进 &nbsp;&nbsp; <b style="color:#f87171">S</b> 后退 &nbsp;&nbsp; <b style="color:#fbbf24">A</b> 左转 &nbsp;&nbsp; <b style="color:#60a5fa">D</b> 右转</div>
                 <div style="font-size:12px;color:#9ca3af;margin-top:4px"><b style="color:var(--ac,#a78bfa)">←→</b> 头部左右 &nbsp;&nbsp; <b style="color:var(--ac,#a78bfa)">↑↓</b> 头部俯仰</div>
@@ -462,7 +468,6 @@ PAGE_HTML = """
                 <button class="btn" style="flex:1;background:#4b5563" onclick="rcStopChassis()">停止底盘</button>
                 <button class="btn" style="flex:1;background:#dc2626" onclick="motionStop()">急停</button>
             </div>
-            <div id="rcStatus" style="font-size:12px;color:#6b7280;margin-top:10px;text-align:center">遥控未激活</div>
         </div>
         <div class="card">
             <div style="color:var(--ac,#a78bfa);font-size:14px;margin-bottom:8px;border-left:2px solid var(--ac,#7c3aed);padding-left:8px;">鼠标控制头部 <span style="font-size:10px;color:#6b7280;font-weight:400">在画面上移动鼠标</span></div>
@@ -545,8 +550,7 @@ PAGE_HTML = """
                 <div style="width:200px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#9ca3af">
                     <div style="background:#242833;border-radius:8px;padding:10px;line-height:1.9">
                         <div><b style="color:#34d399">滚轮</b> 末端升降</div>
-                        <div><b style="color:#fbbf24">Q/E</b> 末端左右转</div>
-                        <div><b style="color:#f472b6">R/T</b> 末端俯仰</div>
+                        <div><b style="color:#6b7280">Q/E/R/T 已禁用</b>（IK 姿态病态易撞机）</div>
                         <div><b style="color:#a78bfa">C</b> 夹爪闭合 <b style="color:#f87171">V</b> 张开</div>
                         <div><b style="color:#f87171">X/空格</b> 急停</div>
                     </div>
@@ -1164,13 +1168,19 @@ function rcStatus(txt){
     ['rcStatus','rcStatusP'].forEach(function(id){var st=document.getElementById(id);if(st)st.textContent=txt;});
 }
 function rcToggleEnable(){
-    _rcOn=!_rcOn;
-    if(!_rcOn){_rcKeys={};_rcMouseOn=false;rcSendChassis();}
-    document.querySelectorAll('.rc-enable-btn:not(#eeEnableBtn)').forEach(function(b){
-        b.textContent=_rcOn?'已启用（再点停用）':'未启用（点击启用）';
-        b.style.background=_rcOn?'#2563eb':'#4b5563';
-    });
-    rcStatus(_rcOn?'遥控已启用：WASD 底盘 / 方向键 头部 / 空格 急停':'遥控未启用');
+    var next=!_rcOn;
+    fetch('/api/master_control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:next})})
+    .then(function(r){return r.json();}).then(function(d){
+        if(d.enabled===next){
+            _rcOn=next;
+            if(!_rcOn){_rcKeys={};_rcMouseOn=false;rcSendChassis();armStop();if(typeof eeStopAll==='function')eeStopAll();}
+            document.querySelectorAll('.rc-enable-btn:not(#eeEnableBtn)').forEach(function(b){
+                b.textContent=_rcOn?'总控已启用':'总控未启用';
+                b.style.background=_rcOn?'#2563eb':'#4b5563';
+            });
+            rcStatus(_rcOn?'总控已启用，可操作底盘/头部/手臂/末端':'总控未启用');
+        }else{toast('总控切换失败','error');}
+    }).catch(function(){toast('总控切换失败','error');});
 }
 function rcSendChassis(){
     var lin=0,ang=0;
@@ -1295,15 +1305,18 @@ function eeToggleEnable(){
 function eeComputeVel(){
     // 返回当前应下发的速度（仅键盘：Q/E 左右转、R/F 俯仰；鼠标已降权只保留滚轮升降）
     var v={vx:0,vy:0,vz:0,vyaw:0,vpitch:0};
-    if(_eeKeyQ)v.vyaw-=0.05*_eeSens;
-    if(_eeKeyE)v.vyaw+=0.05*_eeSens;
-    if(_eeKeyR)v.vpitch-=0.05*_eeSens;
-    if(_eeKeyT)v.vpitch+=0.05*_eeSens;
+    if(_eeKeyQ)v.vyaw-=0.02*_eeSens;
+    if(_eeKeyE)v.vyaw+=0.02*_eeSens;
+    if(_eeKeyR)v.vpitch-=0.02*_eeSens;
+    if(_eeKeyT)v.vpitch+=0.02*_eeSens;
     return v;
 }
 (function(){
     var area=document.getElementById('ee-mouse-area');
     if(!area)return;
+    // 灵敏度默认高亮（1×），用户一眼可见当前档位
+    var _sb=document.getElementById('eeSens1');
+    if(_sb){_sb.style.borderColor='#f472b6';_sb.style.color='#f472b6';}
     // 点击画面激活（仅用于初始化目标 + 激活滚轮控制）
     area.addEventListener('mousedown',function(e){
         if(!rcIsActive()||!_rcOn||!_eeEnabled)return;
@@ -1311,15 +1324,20 @@ function eeComputeVel(){
         eeSendVel({vx:0,vy:0,vz:0,reset:true});   // 初始化目标（强制重读真值，防残留）
     });
     // 滚轮：升降（唯一鼠标控制；始终 preventDefault 不滑页面；未激活自动激活）
+    // 停止定时器：滚轮是脉冲操作，300ms 无新滚动立即发全 0，防止服务端速度持续累积造成"松手还动"
+    var _eeWheelTimer=null;
+    function _eeWheelStop(){if(_eeMouseOn){eeSendVel({vx:0,vy:0,vz:0});}}
     area.addEventListener('wheel',function(e){
         if(!rcIsActive()||!_rcOn)return;
         e.preventDefault();   // 始终阻止页面滚动（遥控页滚轮只控末端升降）
         if(!_eeEnabled)return;
         if(!_eeMouseOn){_eeMouseOn=true;}
+        if(_eeWheelTimer)clearTimeout(_eeWheelTimer);
         var now=Date.now();
         if(now-_eeLastSent<_EE_SEND_MS)return;
-        var vz=(e.deltaY<0?1:-1)*0.02*_eeSens;   // 滚轮上=升
+        var vz=(e.deltaY<0?1:-1)*0.008*_eeSens;   // 滚轮上=升
         eeSendVel({vx:0,vy:0,vz:vz});
+        _eeWheelTimer=setTimeout(_eeWheelStop,300);
     },{passive:false});
     function endMouse(){_eeMouseOn=false;}
     area.addEventListener('mouseup',endMouse);
@@ -1332,20 +1350,14 @@ document.addEventListener('keydown',function(e){
     if(t&&(t.tagName=='INPUT'||t.tagName=='SELECT'||t.tagName=='TEXTAREA'))return;
     var k=(e.key||'').toLowerCase();
     if(e.isComposing||k=='process')return;
-    if(k=='q'&&!_eeKeyQ){_eeKeyQ=true;e.preventDefault();eeSendVel(eeComputeVel());}
-    if(k=='e'&&!_eeKeyE){_eeKeyE=true;e.preventDefault();eeSendVel(eeComputeVel());}
-    if(k=='r'&&!_eeKeyR){_eeKeyR=true;e.preventDefault();eeSendVel(eeComputeVel());}
-    if(k=='t'&&!_eeKeyT){_eeKeyT=true;e.preventDefault();eeSendVel(eeComputeVel());}
+    if(k=='q'||k=='e'||k=='r'||k=='t'){e.preventDefault();if(typeof toast=='function')toast('末端旋转已禁用：IK 姿态病态易撞机','error');return;}
     if(k=='c'&&!_eeKeyC){_eeKeyC=true;e.preventDefault();eeSendVel({vx:0,vy:0,vz:0,grip:true});}
     if(k=='v'&&!_eeKeyV){_eeKeyV=true;e.preventDefault();eeSendVel({vx:0,vy:0,vz:0,grip:false});}
 });
 document.addEventListener('keyup',function(e){
     if(!rcIsActive()||!_rcOn)return;
     var k=(e.key||'').toLowerCase();
-    if(k=='q'){_eeKeyQ=false;e.preventDefault();eeSendVel(eeComputeVel());}
-    if(k=='e'){_eeKeyE=false;e.preventDefault();eeSendVel(eeComputeVel());}
-    if(k=='r'){_eeKeyR=false;e.preventDefault();eeSendVel(eeComputeVel());}
-    if(k=='t'){_eeKeyT=false;e.preventDefault();eeSendVel(eeComputeVel());}
+    if(k=='q'||k=='e'||k=='r'||k=='t'){_eeKeyQ=_eeKeyE=_eeKeyR=_eeKeyT=false;}
     if(k=='c'){_eeKeyC=false;}
     if(k=='v'){_eeKeyV=false;}
 });
@@ -1427,6 +1439,7 @@ function armSel(k,v){
     if(k=='joint'){for(var i=1;i<=7;i++)setBg('armJ'+i,i==v);}
 }
 function armStart(dir){
+    if(!rcIsActive()||!_rcOn){toast('总控未启用，请先开启遥操作总控','error');return;}
     _armDir=dir;
     var vel=dir*_armSel.dir*(_armSel.step==1?6:24);
     fetch('/api/arm_stream',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -1463,7 +1476,17 @@ function mcStatus(){
         if(d.mc)toast('运控状态: '+d.mc,(d.mc==='active'?'success':'warning'));
     }).catch(function(){});
 }
-setTimeout(mcStatus,1500);
+function masterSync(){
+    fetch('/api/master_control').then(function(r){return r.json();}).then(function(d){
+        _rcOn=!!d.enabled;
+        document.querySelectorAll('.rc-enable-btn:not(#eeEnableBtn)').forEach(function(b){
+            b.textContent=_rcOn?'总控已启用':'总控未启用';
+            b.style.background=_rcOn?'#2563eb':'#4b5563';
+        });
+        rcStatus(_rcOn?'总控已启用，可操作底盘/头部/手臂/末端':'总控未启用');
+    }).catch(function(){});
+}
+setTimeout(masterSync,1500);
 // ===== 腰部遥操作（点动模式：BodyPose 平滑轨迹通道，250ms 心跳）=====
 var _waistDir={pitch:0,lift:0};
 var _waistHb=null;
