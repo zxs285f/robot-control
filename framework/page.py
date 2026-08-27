@@ -1296,6 +1296,7 @@ function eeStopAll(){
     var eb=document.getElementById('eeEnableBtn');if(eb){eb.textContent='启用末端';eb.style.background='#2563eb';}
 }
 function eeToggleEnable(){
+    if(!_eeEnabled && (!rcIsActive()||!_rcOn)){toast('总控未启用，请先开启遥操作总控','error');return;}
     _eeEnabled=!_eeEnabled;
     if(!_eeEnabled){eeStopAll();return;}
     var st=document.getElementById('eeStatus');if(st)st.textContent='已启用（滚轮升降 / QE 转 / RT 俯仰 / CV 夹爪）';
